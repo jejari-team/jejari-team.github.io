@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#002FA7">
+<title>제자리 · 지나가던 1분이 거리를 정리합니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--blue:#002FA7;--navy:#001C64;--ink:#222;--sub:#5A6678;--mute:#8A94A2;--bg:#F6F7FB;--soft:#EFF2F6;--line:#E3E7EF;--sky:#99ACDB;--good:#12A150;--bad:#E5484D;--warn:#E08A00;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#dfe3ec;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:-.01em}
+body.noscroll{overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(0,28,100,.08)}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(246,247,251,.92);backdrop-filter:blur(10px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--navy)}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--blue);display:grid;place-items:center}
+.logo i svg{width:16px;height:16px}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--sub)}
+.iconbtn:active{background:var(--soft)}
+main{padding:4px 16px 110px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:24px;line-height:1.3;margin:10px 0 6px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:17px;margin:22px 2px 10px;font-weight:700}
+.lead{color:var(--sub);margin:0 0 14px}
+.card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(0,28,100,.04);border:1px solid var(--line)}
+.card+.card{margin-top:10px}
+.hero{background:linear-gradient(140deg,var(--blue),var(--navy));color:#fff;border:0;padding:20px;position:relative;overflow:hidden}
+.hero small{opacity:.75;font-weight:600;letter-spacing:.04em}
+.hero h1{color:#fff;margin:6px 0 6px;font-size:23px}
+.hero p{margin:0;opacity:.85;font-size:14px}
+.hero .ring{position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:26px solid rgba(255,255,255,.07)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.action{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:138px}
+.action:active{transform:scale(.98)}
+.action .ic{width:38px;height:38px;border-radius:12px;background:#E8EDFA;color:var(--blue);display:grid;place-items:center}
+.action b{font-size:16px}
+.action span{font-size:13px;color:var(--sub);line-height:1.4}
+.action.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.action.primary .ic{background:rgba(255,255,255,.16);color:#fff}
+.action.primary span{color:rgba(255,255,255,.8)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--mute);font-size:13px}
+.sub{color:var(--sub)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:16px}
+.btn:active{filter:brightness(.92)}
+.btn:disabled{background:#C5CCDA;color:#fff}
+.btn.ghost{background:#E8EDFA;color:var(--blue)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{height:40px;font-size:14px;border-radius:11px;width:auto;padding:0 14px}
+.btn.danger{background:#FDECEC;color:var(--bad)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns .btn{flex:1}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.stamp{aspect-ratio:1;border-radius:50%;border:2px dashed #C9D2E6;display:grid;place-items:center;color:#C9D2E6;font-weight:800;font-size:13px}
+.stamp.on{border:0;background:var(--blue);color:#fff;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+.stamp.on svg{width:55%;height:55%}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);color:var(--sub);white-space:nowrap}
+.chip.good{background:#E6F6EC;color:var(--good)}
+.chip.bad{background:#FDECEC;color:var(--bad)}
+.chip.warn{background:#FFF4E0;color:var(--warn)}
+.chip.blue{background:#E8EDFA;color:var(--blue)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat3 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px}
+.stat3 b{display:block;font-size:20px;color:var(--blue);font-weight:800;letter-spacing:-.03em}
+.stat3 span{font-size:12px;color:var(--sub);line-height:1.35;display:block}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;width:100%}
+.item img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:14px}
+.item .t span{font-size:12px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;font-size:14px}
+.coupon{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;width:100%;text-align:left}
+.coupon .l{background:var(--blue);color:#fff;width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;position:relative}
+.coupon .l b{font-size:28px;font-weight:800;line-height:1}
+.coupon .l span{font-size:12px;opacity:.8}
+.coupon .l:after{content:"";position:absolute;right:-6px;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 8px,#fff 4px,transparent 4.5px) 0 0/12px 16px repeat-y}
+.coupon .r{flex:1;padding:12px 14px;min-width:0}
+.coupon .r b{font-size:15px;display:block}
+.coupon .code{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--navy);letter-spacing:.04em;font-size:14px}
+.coupon.used{opacity:.5}
+.coupon.used .l{background:var(--mute)}
+.bigmin{font-size:44px;font-weight:800;color:var(--blue);letter-spacing:-.04em;line-height:1}
+.bigmin small{font-size:18px;color:var(--sub);font-weight:700;margin-left:2px}
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:60}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);font-weight:600;padding:4px 0}
+.tabs button svg{width:23px;height:23px}
+.tabs button.on{color:var(--blue)}
+.tabs .mid{margin-top:-22px}
+.tabs .mid i{width:54px;height:54px;border-radius:18px;background:var(--blue);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(0,47,167,.35)}
+#map{height:46vh;min-height:300px;border-radius:var(--r);border:1px solid var(--line);z-index:1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 2px 0;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.zonebox{display:flex;gap:12px;align-items:center}
+.zonebox .dot{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border:0}
+.steps li:before{counter-increment:s;content:counter(s);width:26px;height:26px;flex:none;border-radius:50%;background:#E8EDFA;color:var(--blue);font-weight:800;font-size:13px;display:grid;place-items:center}
+.steps b{display:block;font-size:14px}
+.steps span{font-size:13px;color:var(--sub)}
+.notice{background:#FFF8EA;border:1px solid #F7DFAE;color:#7A5300;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.notice.blue{background:#EEF2FC;border-color:#D3DCF4;color:var(--navy)}
+/* camera */
+#cam{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+#cam.hidden{display:none}
+.cam-view{position:relative;flex:1;overflow:hidden;min-height:0}
+#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px;color:#fff;z-index:3;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.cam-top .x{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center;color:#fff}
+.cam-top .lbl{flex:1;font-weight:700;font-size:15px}
+.cam-top .pill{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
+.prog{display:flex;gap:4px;position:absolute;top:calc(56px + env(safe-area-inset-top));left:14px;right:14px;z-index:3}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.prog i.on{background:#fff}
+.guide{position:absolute;z-index:2;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none;transition:all .25s}
+.guide.qr{width:62%;max-width:250px;aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+.guide.qr:before,.guide.qr:after{content:"";position:absolute;inset:-3px;border-radius:20px;border:4px solid #fff;-webkit-mask:linear-gradient(#000 0 0) top left/30% 30% no-repeat,linear-gradient(#000 0 0) top right/30% 30% no-repeat,linear-gradient(#000 0 0) bottom left/30% 30% no-repeat,linear-gradient(#000 0 0) bottom right/30% 30% no-repeat}
+.guide.qr.found:before{border-color:#3BE07A}
+.guide.qr .scan{position:absolute;left:8%;right:8%;height:2px;background:#5B8CFF;box-shadow:0 0 12px #5B8CFF;animation:scan 1.8s ease-in-out infinite}
+@keyframes scan{0%,100%{top:10%}50%{top:88%}}
+.guide.wide{width:88%;height:72%;border:2px dashed rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}
+.guide.wide .hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
+.guide.wide .hz{position:absolute;left:0;right:0;bottom:22%;border-top:1px solid rgba(255,255,255,.4)}
+.guide.none{display:none}
+.live{position:absolute;z-index:3;left:12px;bottom:30px;color:#fff;font-size:11px;font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:8px;line-height:1.4}
+.live .rec{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D4F;margin-right:5px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.cam-sheet{background:#fff;border-radius:22px 22px 0 0;padding:16px 18px calc(14px + env(safe-area-inset-bottom));position:relative;z-index:5;margin-top:-18px}
+.cam-sheet .st{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.02em}
+.cam-sheet h3{margin:2px 0 8px;font-size:18px;letter-spacing:-.02em}
+.cam-sheet ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.cam-sheet li{font-size:13.5px;color:var(--sub);display:flex;gap:8px;line-height:1.45}
+.cam-sheet li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sky);flex:none;margin-top:7px}
+.cam-extra{margin-top:10px}
+.cam-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:12px;min-height:72px}
+.cam-ctrl .side{width:90px;font-size:12.5px;color:var(--sub);font-weight:600;text-align:center}
+.shutter{width:70px;height:70px;border-radius:50%;border:4px solid var(--blue);display:grid;place-items:center;background:#fff}
+.shutter i{width:54px;height:54px;border-radius:50%;background:var(--blue);display:block;transition:transform .1s}
+.shutter:active i{transform:scale(.9)}
+.shutter:disabled{border-color:#C5CCDA}
+.shutter:disabled i{background:#C5CCDA}
+.thumbs{display:flex;gap:6px}
+.thumbs img{width:40px;height:40px;border-radius:8px;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:84px 1fr 44px;align-items:center;gap:8px;font-size:12.5px}
+.bar .tr{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.bar.badc .tr i{background:var(--bad)}
+.bar b{text-align:right;font-weight:700}
+/* result */
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photo{position:relative;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:3/4}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;line-height:1.35}
+.photo .cap b{font-size:12px;display:block}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--soft);align-items:flex-start}
+.checks li:last-child{border:0}
+.checks .s{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;margin-top:1px}
+.checks .pass .s{background:var(--good)}
+.checks .fail .s{background:var(--bad)}
+.checks .review .s{background:var(--warn)}
+.checks .wait .s{background:#C5CCDA}
+.checks b{font-size:14px;display:block}
+.checks span{font-size:12.5px;color:var(--sub)}
+.verdict{border-radius:var(--r);padding:18px;color:#fff;text-align:center}
+.verdict.approved{background:linear-gradient(140deg,#13A65A,#0B7A40)}
+.verdict.pending{background:linear-gradient(140deg,#F0A020,#C97A00)}
+.verdict.rejected{background:linear-gradient(140deg,#E5484D,#B3272C)}
+.verdict b{font-size:20px;display:block;margin:4px 0}
+.verdict p{margin:0;font-size:13.5px;opacity:.92}
+.sms{background:#E9ECF2;border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:14px;max-width:88%;line-height:1.5}
+.sms-h{font-size:12px;color:var(--mute);margin:0 0 6px 4px}
+.judging{text-align:center;padding:26px 10px 8px}
+.spinner{width:56px;height:56px;border-radius:50%;border:5px solid #E8EDFA;border-top-color:var(--blue);animation:spin 1s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ai */
+.cls{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.cls+.cls{margin-top:10px}
+.cls .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
+.cls .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:var(--soft)}
+.cls .grid .more{display:grid;place-items:center;font-size:12px;color:var(--sub);background:var(--soft);border-radius:7px;aspect-ratio:1;font-weight:700}
+.tag{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* modal */
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(10,18,40,.5);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.modal .box{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px)}}
+.modal h3{margin:0 0 10px;font-size:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:13px;font-weight:700;color:var(--sub)}
+.field input,.field select{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.switch:last-child{border:0}
+.switch b{font-size:14.5px;display:block}
+.switch span{font-size:12.5px;color:var(--mute)}
+.tg{position:relative;width:48px;height:28px;flex:none}
+.tg input{opacity:0;width:0;height:0}
+.tg i{position:absolute;inset:0;background:#C9D2E6;border-radius:99px;transition:.2s}
+.tg i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+i{background:var(--blue)}
+.tg input:checked+i:after{left:23px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(20,24,36,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:3000;max-width:86%;text-align:center;animation:fadein .2s}
+.qrgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qrgrid div{text-align:center;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.qrgrid img{width:100%;display:block}
+.leaflet-container{font-family:inherit}
+.me-dot{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,47,167,.2)}
+.me-dot.sim{background:#E08A00;box-shadow:0 0 0 6px rgba(224,138,0,.25)}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></i>제자리</div>
+  <div class="row" style="gap:2px">
+    <button class="iconbtn" onclick="go('wallet')" aria-label="보관함"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2a3 3 0 000 6v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a3 3 0 000-6z"/></svg></button>
+    <button class="iconbtn" onclick="go('settings')" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="card hero">
+    <div class="ring"></div>
+    <small>공유 킥보드 · 자전거 주차 정리</small>
+    <h1>지나가던 1분이<br>거리를 정리합니다</h1>
+    <p>잘 세우면 스탬프, 방치된 기기를 치우면 5분 이용권</p>
+  </div>
+  <div class="actions">
+    <button class="action primary" onclick="go('clean')">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20l7-7M14 4l6 6-6 6-6-6z"/></svg></div>
+      <b>방치 기기 정리</b><span>넘어지거나 길을 막은 기기를 옮기고 5분 이용권 받기</span>
+    </button>
+    <button class="action" onclick="go('map')">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+      <b>바른 주차 인증</b><span>구역 안에 깔끔하게 반납하고 스탬프 모으기</span>
+    </button>
+  </div>
+
+  <div class="card" style="margin-top:10px" onclick="go('wallet')">
+    <div class="between">
+      <div><div class="muted">내 이용권</div><div class="bigmin" id="homeMin">0<small>분</small></div></div>
+      <div style="text-align:right"><div class="muted">주차 스탬프</div><b id="homeStampTxt" style="font-size:18px">0 / 5</b></div>
+    </div>
+    <div class="stamps" id="homeStamps"></div>
+  </div>
+
+  <h2>왜 만들었나요</h2>
+  <div class="stat3">
+    <div><b>8/8명</b><span>통행 막은 킥보드 앞 10분, 전원이 돌아감</span></div>
+    <div><b>58.8%</b><span>치우지 않은 이유 1위 「내 일이 아니라서」</span></div>
+    <div><b>64.7%</b><span>보상이 있으면 직접 치우겠다</span></div>
+  </div>
+  <p class="muted" style="margin:6px 2px 0">팀 설문(2026년 11월, 17명) · 팀 현장 관찰</p>
+
+  <h2>최근 활동</h2>
+  <div class="list" id="homeRecent"></div>
+</section>
+
+<!-- MAP / PARK -->
+<section class="view" id="v-map">
+  <h1>바른 주차 인증</h1>
+  <p class="lead">주차 가능 구역이나 지정 주차구역 안에 반납하고 사진을 찍으면 스탬프를 드려요. 스탬프를 다 모으면 5분 이용권으로 바뀌어요.</p>
+  <div id="map"></div>
+  <div class="legend">
+    <span><i style="background:#5B7FE0;opacity:.6"></i>주차 가능 구역 (스탬프 1)</span>
+    <span><i style="background:#12A150"></i>지정 주차구역 (스탬프 2)</span>
+    <span><i style="background:#E5484D;opacity:.7"></i>정리된 기기 위치</span>
+  </div>
+  <div class="card" style="margin-top:12px" id="zoneStatus"></div>
+  <div id="mapTools" style="margin-top:10px"></div>
+</section>
+
+<!-- CLEAN -->
+<section class="view" id="v-clean">
+  <div id="cleanBody"></div>
+</section>
+
+<!-- WALLET -->
+<section class="view" id="v-wallet">
+  <h1>이용권 보관함</h1>
+  <div class="card">
+    <div class="between">
+      <div><div class="muted">사용 가능한 이용 시간</div><div class="bigmin" id="wMin">0<small>분</small></div></div>
+      <span class="chip blue" id="wVeh">킥보드 이용권</span>
+    </div>
+    <p class="muted" style="margin:8px 0 0">5분 이용권은 모아서 한 번에 쓸 수 있어요 (충전식). 쓰지 않는 코드는 다른 사람에게 선물할 수 있어요.</p>
+  </div>
+  <div class="card">
+    <div class="between"><b>바른 주차 스탬프</b><span class="muted" id="wStampTxt"></span></div>
+    <div class="stamps" id="wStamps"></div>
+  </div>
+  <h2>내 이용권</h2>
+  <div class="list" id="wCoupons"></div>
+  <h2>인증 기록</h2>
+  <div class="list" id="wRecords"></div>
+</section>
+
+<!-- AI -->
+<section class="view" id="v-ai">
+  <h1>AI 주차 판정 학습</h1>
+  <p class="lead">잘못된 주차와 올바른 주차 사진을 보여주면, AI가 그 차이를 배워 정리 전후 사진을 판정해요.</p>
+  <div class="card" id="aiStatus"></div>
+  <div class="btns">
+    <button class="btn ghost" onclick="liveTest()">실시간 판정 테스트</button>
+  </div>
+  <h2>학습 데이터</h2>
+  <div id="aiClasses"></div>
+  <h2>모델 관리</h2>
+  <div class="card">
+    <p class="muted" style="margin:0 0 8px">학습한 데이터는 이 휴대폰에만 저장돼요. 팀원 휴대폰이나 발표용 기기로 옮기려면 파일로 내보낸 뒤 불러오세요.</p>
+    <div class="btns" style="margin-top:0">
+      <button class="btn line sm" style="flex:1" onclick="exportAI()">내보내기</button>
+      <button class="btn line sm" style="flex:1" onclick="document.getElementById('importFile').click()">불러오기</button>
+      <button class="btn danger sm" style="flex:1" onclick="resetAI()">초기화</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden onchange="importAI(this)">
+  </div>
+  <div class="notice blue">
+    <b>작동 방식</b><br>
+    사전학습된 이미지 모델(MobileNet)이 사진의 특징을 숫자로 뽑고, 직접 모은 학습 사진과 가장 닮은 유형을 찾는 방식(KNN, Teachable Machine과 같은 원리)이에요. 서버 없이 휴대폰 안에서 바로 학습되고, 사진이 많을수록 정확해져요. 유형별 10장 이상을 권장해요.
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings">
+  <h1>설정</h1>
+  <div class="card">
+    <div class="field"><label>휴대폰 번호 (이용권 문자 발송용)</label><input id="sPhone" inputmode="tel" placeholder="010-0000-0000"></div>
+    <div class="switch"><div><b>킥보드 면허(원동기) 보유</b><span>없으면 자전거 이용권으로 받아요</span></div><label class="tg"><input type="checkbox" id="sLicense"><i></i></label></div>
+    <div class="field"><label>이용권 1장에 필요한 주차 스탬프</label><select id="sGoal"><option>3</option><option>5</option><option>10</option></select></div>
+  </div>
+  <h2>발표 · 시연</h2>
+  <div class="card">
+    <div class="switch"><div><b>발표용 데모 모드</b><span>실내에서도 시연할 수 있게 지도를 눌러 내 위치를 정하고, 옮기기 최소 시간을 3초로 줄여요</span></div><label class="tg"><input type="checkbox" id="sDemo"><i></i></label></div>
+    <div class="btns"><button class="btn ghost sm" style="flex:1" onclick="showTestQR()">테스트용 기기 QR</button><button class="btn ghost sm" style="flex:1" onclick="go('map');setTimeout(()=>toggleEdit(true),300)">구역 편집</button></div>
+  </div>
+  <h2>운영자 검토 <span class="chip warn" id="pendCnt">0</span></h2>
+  <p class="muted" style="margin:-4px 2px 10px">AI가 확신하지 못한 인증은 사람이 확인해요. 승인하면 보상이 지급되고 사진이 AI 학습 데이터로 쌓여요.</p>
+  <div class="list" id="reviewList"></div>
+  <h2>데이터</h2>
+  <div class="card">
+    <button class="btn danger" onclick="resetAll()">모든 기록 · 이용권 초기화</button>
+    <p class="muted" style="margin:8px 0 0">AI 학습 데이터는 AI 탭에서 따로 초기화해요.</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-v="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>홈</button>
+  <button data-v="map" onclick="go('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>주차 인증</button>
+  <button data-v="clean" class="mid" onclick="go('clean')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>정리하기</button>
+  <button data-v="wallet" onclick="go('wallet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2a3 3 0 000 6v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a3 3 0 000-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></svg>보관함</button>
+  <button data-v="ai" onclick="go('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/><path d="M9.5 14.5l1.5-5 1.5 5M10 13h2M14.5 9.5v5"/></svg>AI 학습</button>
+</nav>
+</div>
+
+<!-- CAMERA OVERLAY -->
+<div id="cam" class="hidden">
+  <div class="cam-view">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="cam-top"><button class="x" id="camX" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lbl" id="camLbl"></div><div class="pill" id="camPill"></div></div>
+    <div class="prog" id="camProg"></div>
+    <div class="guide none" id="camGuide"></div>
+    <div class="live" id="camLive"></div>
+    <div class="flash" id="camFlash"></div>
+  </div>
+  <div class="cam-sheet">
+    <div class="st" id="camSt"></div>
+    <h3 id="camTitle"></h3>
+    <ul id="camTips"></ul>
+    <div class="cam-extra" id="camExtra"></div>
+    <div class="cam-ctrl" id="camCtrl">
+      <div class="side" id="camLeft"></div>
+      <button class="shutter" id="camShutter" aria-label="촬영"><i></i></button>
+      <div class="side" id="camRight"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+<script>
+/* ========== 기본 유틸 ========== */
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmtT=t=>{const d=new Date(t);return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+const fmtShort=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const rid=(n=4)=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.random()*a.length|0];return s};
+function toast(msg,ms=2200){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+function dist(a,b){const R=6371000,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>';
+
+/* ========== 저장소 ========== */
+const DEF={coupons:[],stamps:0,zones:[],settings:{phone:'',license:true,goal:5,demo:false}};
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem('jejari_state'));return s?{...DEF,...s,settings:{...DEF.settings,...s.settings}}:structuredClone(DEF)}catch{return structuredClone(DEF)}})();
+const save=()=>localStorage.setItem('jejari_state',JSON.stringify(S));
+const DB={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open('jejari',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}};
+let RECORDS=[];
+const saveRecords=()=>DB.set('records',RECORDS);
+
+/* ========== GPS ========== */
+const Geo={last:null,track:[],watchId:null,sim:null,err:null,
+  start(){
+    if(this.watchId!==null||!navigator.geolocation)return;
+    this.watchId=navigator.geolocation.watchPosition(p=>{
+      this.err=null;
+      this.last={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};
+      this.track.push(this.last);if(this.track.length>2000)this.track.shift();
+      onGeo();
+    },e=>{this.err=e.message||'위치 권한이 필요해요';onGeo()},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  },
+  get(){
+    if(S.settings.demo&&this.sim)return{...this.sim,acc:5,t:Date.now(),sim:true};
+    return this.last?{...this.last}:null;
+  },
+  between(t0,t1){
+    if(S.settings.demo&&this.sim)return[this.get()];
+    return this.track.filter(p=>p.t>=t0-5000&&p.t<=t1+5000);
+  }
+};
+function onGeo(){if(cur==='map')renderZoneStatus(true)}
+
+/* ========== AI (MobileNet 특징 + KNN) ========== */
+const CLASSES=[
+  {id:'good',name:'올바른 주차',bad:false,color:'#12A150',desc:'인도와 평행 · 화단/가장자리 쪽 · 구역 안에 똑바로'},
+  {id:'fallen',name:'넘어짐',bad:true,color:'#E5484D',desc:'쓰러진 채 인도를 가로막은 기기'},
+  {id:'block',name:'통행 막음',bad:true,color:'#F76B15',desc:'인도 한가운데, 점자블록 위에 세워진 기기'},
+  {id:'entrance',name:'출입구 막음',bad:true,color:'#AB4ABA',desc:'건물 입구 · 주차장 앞을 막은 기기'},
+  {id:'pile',name:'무더기 방치',bad:true,color:'#8D6E63',desc:'역 · 정류장 앞에 여러 대가 몰린 모습'}];
+const CL=Object.fromEntries(CLASSES.map(c=>[c.id,c]));
+const AI={model:null,loading:null,samples:[],state:'idle',
+  load(){
+    if(this.model)return Promise.resolve(this.model);
+    if(!this.loading){
+      this.state='loading';renderAIStatus();
+      this.loading=(async()=>{
+        if(!window.mobilenet||!window.tf)throw new Error('AI 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+        this.model=await mobilenet.load({version:2,alpha:1.0});
+        this.state='ready';renderAIStatus();return this.model;
+      })();
+      this.loading.catch(()=>{this.loading=null;this.state='error';renderAIStatus()});
+    }
+    return this.loading;
+  },
+  async embed(src){
+    const m=await this.load();let out;
+    tf.tidy(()=>{const t=m.infer(src,true);const n=t.div(t.norm());out=Array.from(n.dataSync()).map(v=>Math.round(v*1e4)/1e4)});
+    return out;
+  },
+  counts(){const c={};CLASSES.forEach(k=>c[k.id]=0);this.samples.forEach(s=>c[s.cls]++);return c},
+  ready(){const c=this.counts();const bad=CLASSES.filter(k=>k.bad).reduce((p,k)=>p+c[k.id],0);return c.good>=3&&bad>=3},
+  predict(emb){
+    if(!this.samples.length)return null;
+    const by={};
+    for(const s of this.samples){let d=0;for(let i=0;i<emb.length;i++)d+=emb[i]*s.emb[i];(by[s.cls]??=[]).push(d)}
+    const ids=Object.keys(by),score={};
+    for(const c of ids){const a=by[c].sort((x,y)=>y-x).slice(0,3);score[c]=a.reduce((p,q)=>p+q,0)/a.length}
+    const T=0.03,mx=Math.max(...Object.values(score));let sum=0;const prob={};
+    for(const c of ids){prob[c]=Math.exp((score[c]-mx)/T);sum+=prob[c]}
+    for(const c of ids)prob[c]/=sum;
+    const top=[...ids].sort((a,b)=>prob[b]-prob[a])[0];
+    const bad=ids.filter(c=>CL[c].bad).reduce((p,c)=>p+prob[c],0);
+    const badTop=ids.filter(c=>CL[c].bad).sort((a,b)=>prob[b]-prob[a])[0]||null;
+    return{prob,top,bad,good:prob.good||0,badTop,ready:this.ready()};
+  },
+  async add(cls,canvas){
+    const emb=await this.embed(canvas);
+    this.samples.push({id:rid(8),cls,emb,thumb:toThumb(canvas,160,.7),t:Date.now()});
+    await DB.set('samples',this.samples);
+  }
+};
+const cos=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=a[i]*b[i];return d};
+const pct=v=>Math.round(v*100)+'%';
+
+/* ========== 이미지 ========== */
+function toThumb(canvas,max=480,q=.72){const s=Math.min(1,max/Math.max(canvas.width,canvas.height));const c=document.createElement('canvas');c.width=Math.round(canvas.width*s);c.height=Math.round(canvas.height*s);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+function watermark(canvas,lines){
+  const c=document.createElement('canvas');const s=Math.min(1,720/Math.max(canvas.width,canvas.height));
+  c.width=Math.round(canvas.width*s);c.height=Math.round(canvas.height*s);const x=c.getContext('2d');x.drawImage(canvas,0,0,c.width,c.height);
+  const fs=Math.max(12,Math.round(c.width/38)),h=fs*1.45*lines.length+fs;
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-h,c.width,h);
+  x.fillStyle='#fff';x.font=`600 ${fs}px Pretendard, sans-serif`;
+  lines.forEach((l,i)=>x.fillText(l,fs*.7,c.height-h+fs*1.35*(i+1)));
+  x.fillStyle='#002FA7';x.fillRect(0,c.height-h,Math.round(fs/3),h);
+  return c.toDataURL('image/jpeg',.74);
+}
+function fileToCanvas(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};im.onerror=rej;im.src=u})}
+function urlToCanvas(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);res(c)};im.onerror=rej;im.src=src})}
+
+/* ========== QR ========== */
+let barcodeDet=null;try{if('BarcodeDetector' in window)barcodeDet=new BarcodeDetector({formats:['qr_code']})}catch{}
+async function decodeQR(canvas,thorough=false){
+  if(barcodeDet){try{const r=await barcodeDet.detect(canvas);if(r[0]?.rawValue)return r[0].rawValue}catch{}}
+  if(window.jsQR){const x=canvas.getContext('2d');const d=x.getImageData(0,0,canvas.width,canvas.height);const r=jsQR(d.data,d.width,d.height,{inversionAttempts:thorough?'attemptBoth':'dontInvert'});if(r?.data)return r.data}
+  return null;
+}
+function deviceName(qr){if(!qr)return'알 수 없음';const m=String(qr).match(/(KICK|BIKE)[-_ ]?([A-Z0-9]+)/i);if(m)return(m[1].toUpperCase()==='KICK'?'킥보드 ':'자전거 ')+'#'+m[2].toUpperCase();const s=String(qr).replace(/^https?:\/\//,'');return s.length>26?s.slice(0,24)+'…':s}
+
+/* ========== 카메라 ========== */
+const Cam={stream:null,cur:null,strict:false,session:null,tick:null,
+  async open({strict=false,progress=0}={}){
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('카메라를 쓰려면 https 주소로 접속해야 해요. (배포 주소 또는 localhost)');
+    this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
+    const v=$('#camVideo');v.srcObject=this.stream;await v.play().catch(()=>{});
+    for(let i=0;i<40&&!v.videoWidth;i++)await sleep(50);
+    this.strict=strict;this.session={left:false,id:rid(6)};
+    $('#camProg').innerHTML=progress?Array.from({length:progress},()=>'<i></i>').join(''):'';
+    $('#cam').classList.remove('hidden');document.body.classList.add('noscroll');
+    this.updateLive();this.tick=setInterval(()=>this.updateLive(),500);
+    return this.session;
+  },
+  close(){
+    clearInterval(this.tick);this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;
+    $('#camVideo').srcObject=null;$('#cam').classList.add('hidden');document.body.classList.remove('noscroll');
+    if(this.cur){const c=this.cur;this.cur=null;c.rej(new Error('cancel'))}
+  },
+  updateLive(){
+    const g=Geo.get();const c=this.cur;
+    $('#camLive').innerHTML=`<span class="rec"></span>${fmtT(Date.now())}<br>${g?`${g.lat.toFixed(5)}, ${g.lng.toFixed(5)} ±${g.acc}m${g.sim?' (데모)':''}`:'GPS 찾는 중…'}`;
+    if(c?.cfg.type==='info'&&c.cfg.since){const s=Math.floor((Date.now()-c.cfg.since)/1000);const el=$('#moveTimer');if(el)el.textContent=`${Math.floor(s/60)}:${pad(s%60)}`;const tk=$('#moveTrack');if(tk)tk.textContent=Geo.between(c.cfg.since,Date.now()).length+'개'}
+    if(c?.cfg.type==='qr'&&!c.manualShown&&Date.now()-c.start>12000){c.manualShown=true;$('#camRight').innerHTML='<button class="btn line sm" id="qrManual" style="padding:0 10px;font-size:12px">QR이 안 돼요</button>';$('#qrManual').onclick=()=>this.manualQR()}
+  },
+  grab(max=960){const v=$('#camVideo');const w=v.videoWidth||640,h=v.videoHeight||480;const s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c},
+  step(cfg){
+    return new Promise((res,rej)=>{
+      this.cur={cfg,res,rej,start:Date.now()};
+      $('#camLbl').textContent=cfg.label||'';$('#camPill').textContent=cfg.pill||'';
+      $('#camSt').textContent=cfg.st||'';$('#camTitle').textContent=cfg.title||'';
+      $('#camTips').innerHTML=(cfg.tips||[]).map(t=>`<li>${t}</li>`).join('');
+      $('#camExtra').innerHTML=cfg.extra||'';
+      const gd=$('#camGuide');gd.className='guide '+(cfg.guide||'none');
+      gd.innerHTML=cfg.guide==='qr'?'<div class="scan"></div>':cfg.guide==='wide'?`<div class="hz"></div><div class="hint">${cfg.hint||'기기 전체와 주변 길이 함께 보이게'}</div>`:'';
+      [...$('#camProg').children].forEach((el,i)=>el.classList.toggle('on',i<(cfg.prog||0)));
+      $('#camLeft').innerHTML=cfg.left||'';$('#camRight').innerHTML=cfg.right||'';
+      const sh=$('#camShutter');
+      if(cfg.type==='info'||cfg.type==='live'){sh.style.display='none';$('#camCtrl').style.display=cfg.type==='info'?'none':'flex'}
+      else{sh.style.display='grid';$('#camCtrl').style.display='flex';sh.disabled=false}
+      if(cfg.type==='info'){const b=$('#camInfoBtn');if(b)b.onclick=()=>this.done()}
+      if(cfg.type==='qr')this.scanLoop();
+      if(cfg.type==='live')this.liveLoop();
+      this.updateLive();
+    });
+  },
+  done(v){const c=this.cur;this.cur=null;c?.res(v)},
+  fail(reason){const c=this.cur;this.cur=null;c?.rej(new Error(reason))},
+  async scanLoop(){
+    const me=this.cur;
+    while(this.cur===me){
+      await sleep(280);if(this.cur!==me)break;
+      const q=await decodeQR(this.grab(720));
+      if(q&&this.cur===me){
+        if(me.cfg.expect&&q!==me.cfg.expect){if(!me.warned||Date.now()-me.warned>2500){me.warned=Date.now();toast('정리 전에 찍은 기기와 다른 QR이에요')}continue}
+        $('#camGuide').classList.add('found');await sleep(150);this.shoot({qr:q});break;
+      }
+    }
+  },
+  async liveLoop(){
+    const me=this.cur;
+    try{await AI.load()}catch(e){$('#camExtra').innerHTML=`<div class="notice">${esc(e.message)}</div>`;return}
+    while(this.cur===me){
+      const emb=await AI.embed(this.grab(320));if(this.cur!==me)break;
+      const p=AI.predict(emb);
+      $('#camExtra').innerHTML=p?predBars(p):'<div class="notice">아직 학습 데이터가 없어요. 유형별 사진을 먼저 추가해 주세요.</div>';
+      await sleep(350);
+    }
+  },
+  async shoot(extra={}){
+    const me=this.cur;if(!me)return;
+    const sh=$('#camShutter');sh.disabled=true;
+    const raw=this.grab(960);
+    if(me.cfg.type==='qr'&&!extra.qr&&!extra.manual){
+      const q=await decodeQR(raw,true);
+      if(!q){toast('QR이 보이지 않아요. 네모 안에 맞춰 주세요');sh.disabled=false;return}
+      if(me.cfg.expect&&q!==me.cfg.expect){toast('정리 전에 찍은 기기와 다른 QR이에요');sh.disabled=false;return}
+      extra.qr=q;
+    }
+    const f=$('#camFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+    navigator.vibrate?.(40);
+    const t=Date.now(),geo=Geo.get();
+    const shot={raw,t,geo,...extra,label:me.cfg.photoLabel||me.cfg.title};
+    if(me.cfg.type!=='train'){
+      shot.img=watermark(raw,[`제자리 인증 · ${shot.label}`,`${fmtT(t)} · ${geo?`${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)} ±${geo.acc}m`:'GPS 없음'}`,`세션 ${this.session?.id||'-'}${extra.qr?' · 기기 '+deviceName(extra.qr):''}`]);
+    }
+    this.done(shot);
+  },
+  manualQR(){
+    const me=this.cur;if(!me)return;
+    const v=prompt('기기에 적힌 번호를 입력해 주세요.\n(QR 없이 진행하면 운영자 확인 후 보상이 지급돼요)',me.cfg.expect||'');
+    if(!v)return;
+    if(me.cfg.expect&&v.trim()!==me.cfg.expect){toast('정리 전 기기 번호와 달라요');return}
+    this.shoot({qr:v.trim(),manual:true});
+  }
+};
+$('#camShutter').onclick=()=>Cam.shoot();
+$('#camX').onclick=()=>{
+  if(Cam.strict&&!confirm('인증을 그만둘까요?\n지금까지 찍은 사진은 저장되지 않아요.'))return;
+  Cam.fail('cancel');
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&Cam.strict&&Cam.session&&!$('#cam').classList.contains('hidden')){Cam.session.left=true;Cam.fail('left')}
+});
+
+function predBars(p,compact=false){
+  const ids=CLASSES.filter(c=>p.prob[c.id]!==undefined).sort((a,b)=>p.prob[b.id]-p.prob[a.id]);
+  const head=`<div class="between" style="margin-bottom:8px"><b style="font-size:15px">${CL[p.top].bad?'<span style="color:var(--bad)">잘못된 주차</span>':'<span style="color:var(--good)">올바른 주차</span>'} · ${CL[p.top].name}</b><span class="chip ${CL[p.top].bad?'bad':'good'}">${pct(p.prob[p.top])}</span></div>`;
+  return head+`<div class="bars">${(compact?ids.slice(0,3):ids).map(c=>`<div class="bar ${c.bad?'badc':''}"><span>${c.name}</span><div class="tr"><i style="width:${p.prob[c.id]*100}%"></i></div><b>${pct(p.prob[c.id])}</b></div>`).join('')}</div>`;
+}
+
+/* ========== 보상 ========== */
+const vehicle=()=>S.settings.license?'킥보드':'자전거';
+function issueCoupon(source,recId){
+  const c={code:`JR-${rid(4)}-${rid(4)}`,minutes:5,vehicle:vehicle(),source,recId,createdAt:Date.now(),expiresAt:Date.now()+30*864e5,status:'active'};
+  S.coupons.unshift(c);save();return c;
+}
+const availMin=()=>S.coupons.filter(c=>c.status==='active'&&c.expiresAt>Date.now()).reduce((p,c)=>p+c.minutes,0);
+function addStamps(n,recId){
+  S.stamps+=n;const out=[];
+  while(S.stamps>=S.settings.goal){S.stamps-=S.settings.goal;out.push(issueCoupon('바른 주차 스탬프 '+S.settings.goal+'개',recId))}
+  save();return out;
+}
+function rewardFor(rec){
+  if(rec.kind==='clean'){const c=issueCoupon('방치 기기 정리',rec.id);rec.reward={type:'coupon',code:c.code}}
+  else{const n=rec.zone?.type==='designated'?2:1;const cs=addStamps(n,rec.id);rec.reward={type:'stamp',n,codes:cs.map(c=>c.code)}}
+}
+
+/* ========== 라우팅 ========== */
+let cur='home';
+function go(v){
+  cur=v;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo(0,0);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  ({home:renderHome,map:renderMap,clean:renderCleanIntro,wallet:renderWallet,ai:renderAI,settings:renderSettings})[v]?.();
+}
+
+/* ========== 홈 ========== */
+function stampHTML(){const g=S.settings.goal;return Array.from({length:g},(_,i)=>`<div class="stamp ${i<S.stamps?'on':''}">${i<S.stamps?ICON_CHECK:i+1}</div>`).join('')}
+function recItem(r){
+  const st={approved:['good','지급 완료'],pending:['warn','검토 중'],rejected:['bad','반려']}[r.status];
+  const img=r.photos?.find(p=>p.key==='wideAfter'||p.key==='wide')?.img||r.photos?.[0]?.img||'';
+  return `<button class="item" onclick="openRecord('${r.id}')"><img src="${img}" alt=""><div class="t"><b>${r.kind==='clean'?'방치 기기 정리':'바른 주차 인증'} · ${esc(deviceName(r.device))}</b><span>${fmtShort(r.createdAt)} · ${r.kind==='clean'?'5분 이용권':'스탬프 '+(r.zone?.type==='designated'?2:1)+'개'}</span></div><span class="chip ${st[0]}">${st[1]}</span></button>`;
+}
+function renderHome(){
+  $('#homeMin').innerHTML=availMin()+'<small>분</small>';
+  $('#homeStampTxt').textContent=`${S.stamps} / ${S.settings.goal}`;
+  const st=$('#homeStamps');st.style.gridTemplateColumns=`repeat(${Math.min(S.settings.goal,5)},1fr)`;st.innerHTML=stampHTML();
+  $('#homeRecent').innerHTML=RECORDS.slice(0,3).map(recItem).join('')||'<div class="empty">아직 인증 기록이 없어요.<br>길에서 방치된 기기를 보면 정리하기를 눌러 보세요.</div>';
+}
+
+/* ========== 지도 / 바른 주차 ========== */
+let map,zoneLayer,meMarker,editMode=false;
+function renderMap(){
+  Geo.start();
+  if(!map){
+    const g=Geo.get();
+    map=L.map('map',{zoomControl:false,attributionControl:true}).setView(g?[g.lat,g.lng]:[37.5665,126.978],g?17:15);
+    const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+    const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
+    (location.protocol==='file:'?sat:street).addTo(map);
+    L.control.layers({'일반 지도':street,'위성 사진':sat},null,{position:'topright'}).addTo(map);
+    zoneLayer=L.layerGroup().addTo(map);
+    map.on('click',e=>onMapClick(e.latlng));
+  }
+  setTimeout(()=>map.invalidateSize(),60);
+  drawZones();renderZoneStatus();renderMapTools();
+}
+let centeredOnce=false;
+function drawZones(){
+  if(!map)return;zoneLayer.clearLayers();
+  for(const z of S.zones){
+    const d=z.type==='designated';
+    L.circle([z.lat,z.lng],{radius:z.r,color:d?'#12A150':'#3D63D8',weight:d?2:1.5,fillOpacity:d?.28:.1,dashArray:d?null:'6 6'}).addTo(zoneLayer).bindTooltip(`${esc(z.name)} · ${d?'지정 주차구역':'주차 가능 구역'}`);
+  }
+  for(const r of RECORDS)if(r.kind==='clean'&&r.geo)L.circleMarker([r.geo.lat,r.geo.lng],{radius:6,color:'#fff',weight:2,fillColor:'#E5484D',fillOpacity:.9}).addTo(zoneLayer).bindTooltip(`정리됨 · ${fmtShort(r.createdAt)}`);
+  const g=Geo.get();
+  if(g){
+    const icon=L.divIcon({className:'',html:`<div class="me-dot ${g.sim?'sim':''}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});
+    meMarker=L.marker([g.lat,g.lng],{icon,interactive:false}).addTo(zoneLayer);
+    if(!g.sim&&g.acc<200)L.circle([g.lat,g.lng],{radius:g.acc,color:'#002FA7',weight:0,fillOpacity:.08,interactive:false}).addTo(zoneLayer);
+    if(!centeredOnce){centeredOnce=true;map.setView([g.lat,g.lng],17)}
+  }
+}
+function zoneAt(g){
+  if(!g)return null;
+  const hits=S.zones.map(z=>({...z,d:dist(g,z)})).filter(z=>z.d<=z.r);
+  hits.sort((a,b)=>(a.type==='designated'?0:1)-(b.type==='designated'?0:1)||a.d-b.d);
+  return hits[0]||null;
+}
+function nearestZone(g){if(!g||!S.zones.length)return null;return S.zones.map(z=>({...z,d:Math.max(0,dist(g,z)-z.r)})).sort((a,b)=>a.d-b.d)[0]}
+let lastStatusDraw=0;
+function renderZoneStatus(fromGeo){
+  if(fromGeo&&Date.now()-lastStatusDraw<1500)return;lastStatusDraw=Date.now();
+  drawZones();
+  const g=Geo.get(),z=zoneAt(g),el=$('#zoneStatus');
+  if(!g){
+    el.innerHTML=`<div class="zonebox"><div class="dot" style="background:var(--soft)"><div class="spinner" style="width:22px;height:22px;border-width:3px;margin:0"></div></div><div><b>내 위치를 찾고 있어요</b><div class="muted">${Geo.err?esc(Geo.err)+' · 위치 권한을 허용해 주세요':'GPS 신호를 기다리는 중'}${S.settings.demo?' · 데모 모드: 지도를 눌러 위치를 정하세요':''}</div></div></div>`;return;
+  }
+  if(!S.zones.length){
+    el.innerHTML=`<b>아직 등록된 주차 구역이 없어요</b><p class="muted" style="margin:4px 0 10px">실제 서비스에서는 운영사·지자체 구역 정보를 받아와요. 시연용으로 지금 위치 주변에 예시 구역을 만들 수 있어요.</p><button class="btn" onclick="makeDemoZones()">내 주변에 예시 구역 만들기</button>`;return;
+  }
+  const near=nearestZone(g);
+  el.innerHTML=z?`<div class="zonebox"><div class="dot" style="background:${z.type==='designated'?'#E6F6EC':'#E8EDFA'};color:${z.type==='designated'?'var(--good)':'var(--blue)'}">${ICON_CHECK.replace('<svg','<svg width="24" height="24"')}</div><div style="flex:1"><b>${esc(z.name)} 안에 있어요</b><div class="muted">${z.type==='designated'?'지정 주차구역 · 스탬프 2개':'주차 가능 구역 · 스탬프 1개'} · 위치 오차 ±${g.acc}m</div></div></div>
+    <button class="btn" style="margin-top:12px" onclick="startPark()">반납 사진 찍고 스탬프 받기</button>`
+  :`<div class="zonebox"><div class="dot" style="background:#FDECEC;color:var(--bad)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg></div><div style="flex:1"><b>주차 구역 밖이에요</b><div class="muted">${near?`가장 가까운 「${esc(near.name)}」까지 약 ${Math.round(near.d)}m`:''} · 오차 ±${g.acc}m</div></div></div>
+    <button class="btn" style="margin-top:12px" disabled>구역 안으로 이동하면 인증할 수 있어요</button>`;
+}
+function renderMapTools(){
+  $('#mapTools').innerHTML=`<div class="btns" style="margin-top:0">
+    <button class="btn line sm" style="flex:1" onclick="recenter()">내 위치로</button>
+    <button class="btn ${editMode?'':'line'} sm" style="flex:1" onclick="toggleEdit()">${editMode?'구역 편집 끝내기':'구역 편집'}</button></div>
+    ${editMode?'<div class="notice blue">지도를 누르면 그 자리에 구역을 추가해요. 구역 안을 누르면 삭제할 수 있어요.</div>':''}
+    ${S.settings.demo&&!editMode?'<div class="notice">데모 모드: 지도를 누르면 그곳을 내 위치로 정해요.</div>':''}`;
+}
+function recenter(){const g=Geo.get();if(g&&map)map.setView([g.lat,g.lng],17);else toast('아직 위치를 찾지 못했어요')}
+function toggleEdit(v){editMode=v??!editMode;renderMapTools()}
+function onMapClick(ll){
+  const p={lat:ll.lat,lng:ll.lng};
+  if(editMode){
+    const hit=S.zones.find(z=>dist(p,z)<=z.r&&z.type==='designated')||S.zones.find(z=>dist(p,z)<=z.r);
+    if(hit){if(confirm(`「${hit.name}」 구역을 삭제할까요?`)){S.zones=S.zones.filter(z=>z!==hit);save();renderZoneStatus()}return}
+    modal(`<h3>구역 추가</h3>
+      <div class="field"><label>이름</label><input id="zName" placeholder="예: 정문 앞 거치대"></div>
+      <div class="field"><label>종류</label><select id="zType"><option value="designated">지정 주차구역 (스탬프 2)</option><option value="allowed">주차 가능 구역 (스탬프 1)</option></select></div>
+      <div class="field"><label>반경</label><select id="zR"><option value="15">15m</option><option value="25" selected>25m</option><option value="50">50m</option><option value="150">150m</option><option value="300">300m</option></select></div>
+      <div class="btns"><button class="btn line" onclick="closeModal()">취소</button><button class="btn" id="zOk">추가</button></div>`);
+    $('#zOk').onclick=()=>{S.zones.push({id:rid(6),name:$('#zName').value.trim()||'새 구역',type:$('#zType').value,r:+$('#zR').value,...p});save();closeModal();renderZoneStatus()};
+    return;
+  }
+  if(S.settings.demo){Geo.sim=p;renderZoneStatus();toast('데모 위치를 옮겼어요')}
+}
+function makeDemoZones(){
+  const g=Geo.get();if(!g)return toast('위치를 먼저 찾아야 해요');
+  const off=(dn,de)=>({lat:g.lat+dn/111320,lng:g.lng+de/(111320*Math.cos(g.lat*Math.PI/180))});
+  S.zones=[
+    {id:rid(6),name:'캠퍼스 주차 가능 구역',type:'allowed',r:180,...off(0,0)},
+    {id:rid(6),name:'정문 앞 거치대',type:'designated',r:20,...off(8,6)},
+    {id:rid(6),name:'도서관 옆 지정구역',type:'designated',r:20,...off(-70,60)},
+    {id:rid(6),name:'버스정류장 지정구역',type:'designated',r:20,...off(90,-80)}];
+  save();renderZoneStatus();map?.setView([g.lat,g.lng],17);toast('예시 구역 4곳을 만들었어요');
+}
+
+async function startPark(){
+  const g0=Geo.get(),zone=zoneAt(g0);
+  if(!zone)return toast('주차 구역 안에서만 인증할 수 있어요');
+  const shots={};
+  try{
+    await Cam.open({strict:true,progress:2});AI.load().catch(()=>{});
+    shots.qr=await Cam.step({type:'qr',label:'바른 주차 인증',pill:'사진 1/2',prog:1,st:'STEP 1 · 기기 QR',title:'반납한 기기의 QR을 비춰 주세요',guide:'qr',photoLabel:'반납 기기 QR',
+      tips:['핸들 가운데나 몸체에 붙은 QR을 네모 안에 맞춰 주세요','20~30cm 거리에서 흔들리지 않게 잡아 주세요','인식되면 자동으로 찍혀요'],left:'자동 인식 중'});
+    if(Cam.session.left)throw new Error('left');
+    shots.wide=await Cam.step({type:'photo',label:'바른 주차 인증',pill:'사진 2/2',prog:2,st:'STEP 2 · 반납한 모습',title:'세워 둔 모습 전체를 찍어 주세요',guide:'wide',photoLabel:'반납 모습 전체',hint:'바퀴 두 개와 주차 구역 선이 보이게',
+      tips:['2~3걸음 물러나 기기 전체가 점선 안에 들어오게','거치대(킥스탠드)를 내리고 똑바로 세운 모습','인도와 나란히, 화단이나 가장자리 쪽으로','점자블록 · 출입구 · 횡단보도 앞이 아닌지 확인'],
+      left:`<div class="thumbs"><img src="${shots.qr.img}"></div>`});
+    if(Cam.session.left)throw new Error('left');
+    Cam.close();
+    await judgePark(shots,zone);
+  }catch(e){Cam.close();flowError(e,'map')}
+}
+async function judgePark(shots,zone){
+  go('clean');const body=$('#cleanBody');
+  body.innerHTML=judgingHTML('반납 사진을 확인하고 있어요');
+  const checks=[];let emb=null,ai=null;
+  checks.push({label:'주차 구역 안 (GPS)',state:zoneAt(shots.wide.geo)?'pass':'fail',detail:shots.wide.geo?`${zone.name} · 오차 ±${shots.wide.geo.acc}m`:'촬영 시 위치 없음'});
+  checks.push({label:'기기 QR 확인',state:shots.qr.manual?'review':'pass',detail:deviceName(shots.qr.qr)+(shots.qr.manual?' (직접 입력)':'')});
+  const dup=RECORDS.find(r=>r.kind==='park'&&r.device===shots.qr.qr&&r.status!=='rejected'&&Date.now()-r.createdAt<30*60000);
+  checks.push({label:'중복 인증 아님',state:dup?'fail':'pass',detail:dup?'같은 기기를 30분 안에 이미 인증했어요':'최근 30분 동일 기기 인증 없음'});
+  try{emb=await AI.embed(shots.wide.raw);ai=AI.predict(emb)}catch(e){}
+  if(!ai||!AI.ready())checks.push({label:'AI 주차 상태 판정',state:'review',detail:ai?'학습 데이터가 부족해 운영자가 확인해요':'AI를 불러오지 못해 운영자가 확인해요'});
+  else checks.push({label:'AI 주차 상태 판정',state:ai.good>=.6?'pass':ai.good>=.4?'review':'fail',detail:`올바른 주차 ${pct(ai.good)}`+(ai.good<.6?` · ${CL[ai.top].name} ${pct(ai.prob[ai.top])}`:'')});
+  const rec=makeRecord('park',shots.qr.qr,checks,[photoOf('qr','반납 기기 QR',shots.qr),photoOf('wide','반납 모습 전체',shots.wide)],{zone:{name:zone.name,type:zone.type},geo:shots.wide.geo,ai:{after:ai},emb:{after:emb},manual:!!shots.qr.manual});
+  await finishRecord(rec);
+}
+
+/* ========== 방치 기기 정리 ========== */
+function renderCleanIntro(){
+  $('#cleanBody').innerHTML=`
+  <h1>방치 기기 정리하기</h1>
+  <p class="lead">넘어지거나 길을 막은 기기를 1분만 옮겨 주세요. 사진 네 장으로 인증하면 AI가 판정하고 5분 이용권을 드려요.</p>
+  <div class="card">
+    <ol class="steps">
+      <li><div><b>정리 전 · 기기 QR</b><span>어떤 기기인지 확인해요 (자동 인식)</span></div></li>
+      <li><div><b>정리 전 · 잘못 세워진 모습</b><span>기기와 막힌 길이 함께 보이게</span></div></li>
+      <li><div><b>기기 옮기기</b><span>통행에 방해되지 않는 자리로</span></div></li>
+      <li><div><b>정리 후 · 같은 기기 QR</b><span>같은 기기인지 다시 확인해요</span></div></li>
+      <li><div><b>정리 후 · 옮긴 자리 전체</b><span>비워진 길과 세운 기기가 보이게</span></div></li>
+    </ol>
+  </div>
+  <div class="notice"><b>조작 방지를 위해 꼭 지켜 주세요</b><br>· 사진은 이 화면 안 카메라로만 찍을 수 있어요 (앨범 사진 불가)<br>· 시작하면 끝날 때까지 다른 앱이나 화면으로 나가면 인증이 취소돼요<br>· 촬영 시각과 GPS 위치가 사진에 새겨지고, 옮긴 시간과 위치를 교차 확인해요</div>
+  <div class="card" style="margin-top:10px"><div class="between"><div><b>받게 될 보상</b><div class="muted">${vehicle()} 5분 이용권 (약 ${S.settings.license?'880':'680'}원 상당)</div></div><span class="chip blue">5분</span></div></div>
+  <button class="btn" style="margin-top:14px" onclick="startClean()">정리 시작하기</button>
+  <p class="muted" style="text-align:center;margin-top:8px">카메라와 위치 권한을 허용해 주세요</p>`;
+}
+const MOVE_TIPS=['인도 가장자리나 화단 쪽, 가까운 지정 주차구역으로','점자블록 · 건물 출입구 · 횡단보도 앞은 피해 주세요','넘어진 기기는 세우고 거치대를 내려 주세요','잠긴 기기는 들어서 옮기면 경보음이 날 수 있어요. 천천히 밀어 주세요'];
+async function startClean(){
+  Geo.start();
+  const shots={};let moveStart=0;
+  try{
+    await Cam.open({strict:true,progress:4});AI.load().catch(()=>{});
+    const base={label:'방치 기기 정리'};
+    shots.qrBefore=await Cam.step({...base,type:'qr',pill:'사진 1/4',prog:1,st:'정리 전 · 1/4',title:'기기 QR을 가까이 비춰 주세요',guide:'qr',photoLabel:'정리 전 · 기기 QR',
+      tips:['핸들 가운데나 몸체에 붙은 QR을 네모 안에 맞춰 주세요','20~30cm 거리, 그림자가 지지 않게','아직 기기를 옮기지 마세요. 인식되면 자동으로 찍혀요'],left:'자동 인식 중'});
+    if(Cam.session.left)throw new Error('left');
+    shots.wideBefore=await Cam.step({...base,type:'photo',pill:'사진 2/4',prog:2,st:'정리 전 · 2/4',title:'잘못 세워진 모습 전체를 찍어 주세요',guide:'wide',photoLabel:'정리 전 · 전체',hint:'기기 전체 + 막고 있는 길',
+      tips:['2~3걸음 물러나 기기 전체가 점선 안에 들어오게','막고 있는 인도 · 출입구 · 점자블록이 함께 보이게','넘어진 기기는 넘어진 그대로 찍어 주세요'],
+      left:`<div class="thumbs"><img src="${shots.qrBefore.img}"></div>`});
+    if(Cam.session.left)throw new Error('left');
+    moveStart=Date.now();
+    const pre=$('#camExtra');
+    const preAI=(async()=>{try{const e=await AI.embed(shots.wideBefore.raw);shots.wideBefore.emb=e;return AI.predict(e)}catch{return null}})();
+    const minMove=S.settings.demo?3:15;
+    const stepP=Cam.step({...base,type:'info',pill:'옮기기',prog:2,st:'STEP 3 · 기기 옮기기',title:'이제 기기를 옮겨 주세요',guide:'none',since:moveStart,
+      tips:[...MOVE_TIPS,'화면을 켠 채로 옮겨 주세요. 나가면 인증이 취소돼요'],
+      extra:`<div id="preAI" class="card" style="padding:12px;margin-bottom:10px"><span class="muted">AI가 정리 전 사진을 확인하는 중…</span></div>
+      <div class="between" style="margin-bottom:10px"><span class="muted">옮기는 시간 <b id="moveTimer" style="color:var(--ink)">0:00</b></span><span class="muted">기록된 GPS <b id="moveTrack" style="color:var(--ink)">0개</b></span></div>
+      <button class="btn" id="camInfoBtn" disabled>다 옮겼어요 · 정리 후 촬영</button>`});
+    preAI.then(p=>{const el=$('#preAI');if(!el)return;el.innerHTML=p&&AI.ready()?predBars(p,true)+(p.bad<.5?'<div class="notice" style="margin-top:8px">AI가 보기엔 이미 잘 세워진 기기 같아요. 그래도 진행하면 운영자가 확인해요.</div>':''):'<span class="muted">AI 학습 데이터가 부족해요. 판정은 운영자가 확인해요.</span>'});
+    const enable=setInterval(()=>{const b=$('#camInfoBtn');if(!b)return clearInterval(enable);const left=minMove-Math.floor((Date.now()-moveStart)/1000);if(left>0){b.disabled=true;b.textContent=`옮기는 중… (${left}초 후 다음 단계)`}else{b.disabled=false;b.textContent='다 옮겼어요 · 정리 후 촬영';clearInterval(enable)}},300);
+    await stepP;clearInterval(enable);
+    if(Cam.session.left)throw new Error('left');
+    shots.qrAfter=await Cam.step({...base,type:'qr',pill:'사진 3/4',prog:3,st:'정리 후 · 3/4',title:'같은 기기의 QR을 다시 비춰 주세요',guide:'qr',expect:shots.qrBefore.qr,photoLabel:'정리 후 · 기기 QR',
+      tips:['정리 전에 찍은 그 기기인지 확인해요','다른 기기 QR은 인식되지 않아요'],left:`<div class="thumbs"><img src="${shots.qrBefore.img}"><img src="${shots.wideBefore.img}"></div>`});
+    if(Cam.session.left)throw new Error('left');
+    shots.wideAfter=await Cam.step({...base,type:'photo',pill:'사진 4/4',prog:4,st:'정리 후 · 4/4',title:'옮긴 자리 전체를 찍어 주세요',guide:'wide',photoLabel:'정리 후 · 전체',hint:'세운 기기 + 비워진 길',
+      tips:['정리 전 사진과 비슷한 방향 · 거리에서 찍으면 판정이 정확해요','똑바로 세운 기기와 비워진 길이 함께 보이게','거치대를 내린 모습이 보이면 좋아요'],
+      left:`<div class="thumbs"><img src="${shots.wideBefore.img}"></div>`});
+    if(Cam.session.left)throw new Error('left');
+    Cam.close();
+    await judgeClean(shots,moveStart);
+  }catch(e){Cam.close();flowError(e,'clean')}
+}
+function flowError(e,back){
+  if(e.message==='cancel'){toast('인증을 그만뒀어요');go(back);return}
+  if(e.message==='left'){go('clean');$('#cleanBody').innerHTML=`<div class="verdict rejected" style="margin-top:10px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg><b>인증이 취소됐어요</b><p>촬영 도중 화면을 벗어났어요. 사진 바꿔치기를 막기 위해 처음부터 다시 진행해야 해요.</p></div><button class="btn" style="margin-top:14px" onclick="renderCleanIntro()">처음부터 다시 하기</button>`;return}
+  let msg=e.message;if(e.name==='NotAllowedError')msg='카메라 권한이 거부됐어요. 브라우저 설정에서 카메라를 허용해 주세요.';else if(e.name==='NotFoundError')msg='카메라를 찾지 못했어요.';
+  modal(`<h3>카메라를 열 수 없어요</h3><p class="sub">${esc(msg)}</p><button class="btn" onclick="closeModal()">확인</button>`);go(back);
+}
+function judgingHTML(t){return `<div class="judging"><div class="spinner"></div><b style="font-size:18px">${t}</b><p class="muted">사진 · 위치 · 시간을 교차 확인하는 중이에요</p></div><div class="card"><ul class="checks" id="liveChecks"></ul></div>`}
+async function showCheck(c){const ul=$('#liveChecks');if(!ul)return;ul.insertAdjacentHTML('beforeend',checkLI(c));await sleep(380)}
+function checkLI(c){const sym={pass:'✓',fail:'✕',review:'?',wait:'…'}[c.state];return `<li class="${c.state}"><div class="s">${sym}</div><div><b>${esc(c.label)}</b><span>${esc(c.detail||'')}</span></div></li>`}
+function photoOf(key,label,s){return{key,label,img:s.img,t:s.t,geo:s.geo||null}}
+async function judgeClean(shots,moveStart){
+  go('clean');$('#cleanBody').innerHTML=judgingHTML('AI가 전후 사진을 비교하고 있어요');
+  const checks=[];const add=async c=>{checks.push(c);await showCheck(c)};
+  const qb=shots.qrBefore,qa=shots.qrAfter,wb=shots.wideBefore,wa=shots.wideAfter;
+  await add({label:'같은 기기 (QR 대조)',state:qb.qr===qa.qr?(qb.manual||qa.manual?'review':'pass'):'fail',detail:deviceName(qb.qr)+(qb.manual||qa.manual?' · 번호 직접 입력':'')});
+  const total=(wa.t-qb.t)/1000,move=(qa.t-wb.t)/1000,minMove=S.settings.demo?3:15;
+  await add({label:'촬영 시간 흐름',state:move>=minMove&&total<=600?'pass':'fail',detail:`정리 전→후 ${Math.round(move)}초 · 전체 ${Math.floor(total/60)}분 ${Math.round(total%60)}초`+(move<minMove?' · 옮기기엔 너무 짧아요':'')+(total>600?' · 10분 초과':'')});
+  const ga=wb.geo,gb=wa.geo;
+  if(!ga||!gb)await add({label:'GPS 위치 교차 확인',state:'review',detail:'촬영 시 위치 정보가 없어 운영자가 확인해요'});
+  else{const d=dist(ga,gb),lim=Math.max(50,ga.acc+gb.acc);const tr=Geo.between(wb.t,qa.t);
+    await add({label:'GPS 위치 교차 확인',state:d<=lim?'pass':'fail',detail:`전후 촬영 지점 거리 ${Math.round(d)}m (허용 ${Math.round(lim)}m) · 이동 중 위치 기록 ${tr.length}개${ga.sim?' · 데모 위치':''}`})}
+  await add({label:'화면 이탈 없음',state:'pass',detail:'촬영 4장을 한 번에 이 화면 안에서 진행'});
+  let eb=wb.emb,ea=null,pb=null,pa=null;
+  try{if(!eb)eb=await AI.embed(wb.raw);ea=await AI.embed(wa.raw);pb=AI.predict(eb);pa=AI.predict(ea)}catch(e){}
+  if(eb&&ea){const s=cos(eb,ea);await add({label:'전후 사진이 서로 다름',state:s<.97?'pass':'fail',detail:`사진 유사도 ${pct(s)}`+(s>=.97?' · 같은 장면을 두 번 찍은 것 같아요':'')})}
+  const ready=AI.ready();
+  if(!pb||!ready){await add({label:'AI 정리 전 / 후 판정',state:'review',detail:pb?'학습 데이터가 부족해 운영자가 확인해요 (AI 탭에서 학습)':'AI를 불러오지 못해 운영자가 확인해요'})}
+  else{
+    await add({label:'AI 정리 전: 잘못된 주차',state:pb.bad>=.6?'pass':pb.bad>=.4?'review':'fail',detail:`잘못된 주차 ${pct(pb.bad)} · 유형 ${CL[pb.badTop]?.name||'-'}`});
+    await add({label:'AI 정리 후: 올바른 주차',state:pa.good>=.6?'pass':pa.good>=.4?'review':'fail',detail:`올바른 주차 ${pct(pa.good)}`+(pa.good<.6?` · ${CL[pa.top].name}로 보여요`:'')});
+  }
+  const dup=RECORDS.find(r=>r.kind==='clean'&&r.device===qb.qr&&r.status!=='rejected'&&Date.now()-r.createdAt<60*60000);
+  await add({label:'중복 보상 아님',state:dup?'fail':'pass',detail:dup?'같은 기기는 1시간에 한 번만 보상돼요':'최근 1시간 동일 기기 보상 없음'});
+  const rec=makeRecord('clean',qb.qr,checks,[photoOf('qrBefore','정리 전 · QR',qb),photoOf('wideBefore','정리 전 · 전체',wb),photoOf('qrAfter','정리 후 · QR',qa),photoOf('wideAfter','정리 후 · 전체',wa)],
+    {geo:wa.geo,ai:{before:pb,after:pa},emb:{before:eb,after:ea},moveSec:Math.round(move),manual:!!(qb.manual||qa.manual)});
+  await finishRecord(rec);
+}
+function makeRecord(kind,device,checks,photos,extra){
+  const status=checks.some(c=>c.state==='fail')?'rejected':checks.some(c=>c.state==='review')?'pending':'approved';
+  return{id:rid(10),kind,device,checks,photos,status,createdAt:Date.now(),...extra};
+}
+async function finishRecord(rec){
+  if(rec.status==='approved')rewardFor(rec);
+  RECORDS.unshift(rec);if(RECORDS.length>60)RECORDS.length=60;
+  await saveRecords();
+  if(rec.status==='approved'&&rec.kind==='clean'&&rec.emb?.before&&rec.emb?.after&&rec.ai?.before){
+    // 확실하게 통과한 결과는 다음 판정을 위한 학습 데이터로 쌓아요
+    autoLearn(rec);
+  }
+  $('#cleanBody').innerHTML=renderRecord(rec,true);window.scrollTo(0,0);
+}
+function autoLearn(rec){
+  const wb=rec.photos.find(p=>p.key==='wideBefore'),wa=rec.photos.find(p=>p.key==='wideAfter');
+  const bt=rec.ai.before?.badTop||'block';
+  AI.samples.push({id:rid(8),cls:bt,emb:rec.emb.before,thumb:wb.img,t:Date.now(),auto:true});
+  AI.samples.push({id:rid(8),cls:'good',emb:rec.emb.after,thumb:wa.img,t:Date.now(),auto:true});
+  DB.set('samples',AI.samples);
+}
+function renderRecord(rec,fresh){
+  const V={approved:['approved','인증 완료',rec.kind==='clean'?'정리해 주셔서 감사합니다. 5분 이용권을 보관함에 넣었어요.':`바르게 세워 주셔서 감사합니다. 스탬프 ${rec.reward?.n||''}개를 찍었어요.`],
+    pending:['pending','운영자 확인 중','AI가 확신하지 못한 항목이 있어 사람이 한 번 더 확인해요. 승인되면 보상이 지급돼요.'],
+    rejected:['rejected','인증되지 않았어요','아래에서 통과하지 못한 항목을 확인해 주세요.']}[rec.status];
+  const c=rec.reward?.code?S.coupons.find(x=>x.code===rec.reward.code):null;
+  const extraCodes=rec.reward?.codes||[];
+  const sms=(c||extraCodes.length)?`<h2>문자 발송 (시연)</h2><div class="card"><div class="sms-h">받는 사람 ${esc(S.settings.phone||'휴대폰 번호 미등록')}</div><div class="sms">[제자리] ${rec.kind==='clean'?'정리해 주셔서 감사합니다.':'스탬프를 다 모았어요!'}<br>${vehicle()} 5분 이용권 코드: <b>${c?c.code:extraCodes.join(', ')}</b><br>보관함 누적 ${availMin()}분 · 30일 안에 사용</div></div>`:'';
+  const ai=rec.ai||{};
+  return `
+  ${fresh?'':'<h1 style="margin-bottom:12px">인증 기록</h1>'}
+  <div class="verdict ${V[0]}">${rec.status==='approved'?'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5L17 9"/></svg>':''}<b>${V[1]}</b><p>${V[2]}</p></div>
+  ${c?`<div style="margin-top:10px">${couponHTML(c)}</div>`:''}
+  ${rec.kind==='park'&&rec.status==='approved'?`<div class="card" style="margin-top:10px"><div class="between"><b>바른 주차 스탬프</b><span class="muted">${S.stamps} / ${S.settings.goal}</span></div><div class="stamps" style="grid-template-columns:repeat(${Math.min(S.settings.goal,5)},1fr)">${stampHTML()}</div>${extraCodes.length?'<div class="notice blue" style="margin-top:10px">스탬프를 다 모아 5분 이용권으로 바꿨어요!</div>':''}</div>`:''}
+  <h2>판정 항목</h2>
+  <div class="card"><ul class="checks">${rec.checks.map(checkLI).join('')}</ul></div>
+  ${ai.before||ai.after?`<h2>AI 판정 상세</h2>${ai.before?`<div class="card"><div class="muted" style="margin-bottom:6px">정리 전 사진</div>${predBars(ai.before)}</div>`:''}${ai.after?`<div class="card"><div class="muted" style="margin-bottom:6px">${rec.kind==='clean'?'정리 후 사진':'반납 사진'}</div>${predBars(ai.after)}</div>`:''}`:''}
+  <h2>인증 사진</h2>
+  <div class="photos">${rec.photos.map(p=>`<div class="photo"><img src="${p.img}" alt=""><div class="cap"><b>${esc(p.label)}</b>${fmtT(p.t)}<br>${p.geo?`${p.geo.lat.toFixed(5)}, ${p.geo.lng.toFixed(5)}`:'GPS 없음'}</div></div>`).join('')}</div>
+  ${rec.kind==='clean'?`<h2>운영사 전달 근거 (신고)</h2><div class="card"><div class="muted" style="line-height:1.7">기기 <b style="color:var(--ink)">${esc(deviceName(rec.device))}</b><br>발견 시각 ${fmtT(rec.photos[1].t)}<br>위치 ${rec.geo?`${rec.geo.lat.toFixed(5)}, ${rec.geo.lng.toFixed(5)}`:'-'}<br>유형 ${ai.before?CL[ai.before.badTop||ai.before.top]?.name:'운영자 확인'}<br>→ 운영사가 직전 이용자의 반납 사진과 대조해 패널티를 판단해요</div></div>`:''}
+  ${sms}
+  <div class="btns" style="margin:16px 0 6px"><button class="btn line" onclick="go('home')">홈으로</button><button class="btn" onclick="go('wallet')">보관함 보기</button></div>`;
+}
+async function openRecord(id){const r=RECORDS.find(x=>x.id===id);if(!r)return;go('clean');$('#cleanBody').innerHTML=renderRecord(r,false)}
+
+/* ========== 보관함 ========== */
+function couponHTML(c){
+  const exp=c.expiresAt<Date.now(),st=c.status!=='active'||exp;
+  const lbl=c.status==='used'?'사용 완료':c.status==='gifted'?'선물함':exp?'기간 만료':'사용 가능';
+  return `<button class="coupon ${st?'used':''}" onclick="openCoupon('${c.code}')"><div class="l"><b>5</b><span>분 이용권</span></div><div class="r"><div class="between"><b>${c.vehicle} 이용권</b><span class="chip ${st?'':'blue'}">${lbl}</span></div><div class="code">${c.code}</div><div class="muted">${esc(c.source)} · ${fmtShort(c.createdAt)} · ~${fmtShort(c.expiresAt).split(' ')[0]}</div></div></button>`;
+}
+function renderWallet(){
+  $('#wMin').innerHTML=availMin()+'<small>분</small>';$('#wVeh').textContent=vehicle()+' 이용권';
+  $('#wStampTxt').textContent=`${S.stamps} / ${S.settings.goal} · 다 모으면 5분`;
+  const st=$('#wStamps');st.style.gridTemplateColumns=`repeat(${Math.min(S.settings.goal,5)},1fr)`;st.innerHTML=stampHTML();
+  $('#wCoupons').innerHTML=S.coupons.map(couponHTML).join('')||'<div class="empty">아직 이용권이 없어요.<br>방치된 기기를 정리하거나 스탬프를 모아 보세요.</div>';
+  $('#wRecords').innerHTML=RECORDS.map(recItem).join('')||'<div class="empty">인증 기록이 없어요</div>';
+}
+function openCoupon(code){
+  const c=S.coupons.find(x=>x.code===code);if(!c)return;
+  const ok=c.status==='active'&&c.expiresAt>Date.now();
+  modal(`<div style="text-align:center"><span class="chip blue">${c.vehicle} 5분 이용권</span>
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:.05em;color:var(--navy);margin:12px 0 4px">${c.code}</div>
+    <p class="muted" style="margin:0 0 12px">운영사 앱 쿠폰함에 코드를 입력하거나 아래 QR을 보여 주세요</p>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(c.code)}" width="200" height="200" style="border-radius:12px;border:1px solid var(--line)" alt="이용권 QR">
+    <p class="muted">${esc(c.source)} · 발급 ${fmtT(c.createdAt)}<br>유효기간 ${fmtT(c.expiresAt).split(' ')[0]}까지</p></div>
+    ${ok?`<div class="btns"><button class="btn line" onclick="giftCoupon('${c.code}')">선물하기</button><button class="btn" onclick="useCoupon('${c.code}')">사용 완료로 표시</button></div>`:''}
+    <button class="btn ghost" style="margin-top:8px" onclick="closeModal()">닫기</button>`);
+}
+function useCoupon(code){const c=S.coupons.find(x=>x.code===code);c.status='used';save();closeModal();renderWallet();toast('사용 완료로 표시했어요')}
+async function giftCoupon(code){
+  const c=S.coupons.find(x=>x.code===code);const text=`[제자리] ${c.vehicle} 5분 이용권을 선물해요! 코드: ${c.code}`;
+  try{if(navigator.share){await navigator.share({title:'제자리 5분 이용권',text})}else{await navigator.clipboard.writeText(text);toast('코드를 복사했어요. 메신저에 붙여 넣어 주세요')}
+    c.status='gifted';save();closeModal();renderWallet();}catch(e){}
+}
+
+/* ========== AI 학습 화면 ========== */
+function renderAIStatus(){
+  const el=$('#aiStatus');if(!el)return;
+  const c=AI.counts(),n=AI.samples.length,bad=n-c.good,rd=AI.ready();
+  const ms={idle:['','AI 모델 대기 중'],loading:['warn','AI 모델 불러오는 중…'],ready:['good','AI 모델 준비 완료'],error:['bad','AI 모델을 불러오지 못했어요']}[AI.state];
+  el.innerHTML=`<div class="between"><b style="font-size:16px">판정 준비 상태</b><span class="chip ${ms[0]}">${ms[1]}</span></div>
+  <div class="stat3" style="margin-top:10px"><div><b>${n}</b><span>전체 학습 사진</span></div><div><b style="color:var(--good)">${c.good}</b><span>올바른 주차</span></div><div><b style="color:var(--bad)">${bad}</b><span>잘못된 주차</span></div></div>
+  <div class="notice ${rd?'blue':''}" style="margin-top:10px">${rd?'AI가 판정할 수 있어요. 사진을 더 넣을수록 정확해지고, 인증이 통과될 때마다 자동으로 학습 데이터가 쌓여요.':'올바른 주차 3장, 잘못된 주차 3장 이상이 있어야 AI가 판정해요. 그 전까지는 운영자 검토로 넘어가요.'}</div>`;
+}
+function renderAI(){
+  renderAIStatus();AI.load().catch(()=>{});
+  const c=AI.counts();
+  $('#aiClasses').innerHTML=CLASSES.map(k=>{
+    const ss=AI.samples.filter(s=>s.cls===k.id),show=ss.slice(-11).reverse();
+    return `<div class="cls"><div class="between"><div><div class="row" style="gap:7px"><span class="tag" style="background:${k.color}"></span><b>${k.name}</b><span class="chip ${k.bad?'bad':'good'}">${k.bad?'잘못된 주차':'올바른 주차'}</span></div><div class="muted" style="margin-top:2px">${k.desc}</div></div><b style="font-size:20px;color:var(--blue)">${c[k.id]}</b></div>
+    ${show.length?`<div class="grid">${show.map(s=>`<img src="${s.thumb}" onclick="delSample('${s.id}')" alt="">`).join('')}${ss.length>11?`<div class="more">+${ss.length-11}</div>`:''}</div>`:''}
+    <div class="btns"><button class="btn ghost sm" style="flex:1" onclick="trainCam('${k.id}')">촬영해서 추가</button><button class="btn line sm" style="flex:1" onclick="pickFiles('${k.id}')">앨범에서 추가</button></div></div>`}).join('');
+}
+async function delSample(id){if(!confirm('이 학습 사진을 지울까요?'))return;AI.samples=AI.samples.filter(s=>s.id!==id);await DB.set('samples',AI.samples);renderAI()}
+function pickFiles(cls){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+  inp.onchange=async()=>{
+    const files=[...inp.files];if(!files.length)return;
+    try{await AI.load()}catch(e){return toast(e.message)}
+    let n=0;toast(`${files.length}장 학습 중…`);
+    for(const f of files){try{const cv=await fileToCanvas(f);await AI.add(cls,cv);n++}catch(e){console.warn(e)}}
+    renderAI();toast(`「${CL[cls].name}」에 ${n}장을 학습했어요`);
+  };inp.click();
+}
+async function trainCam(cls){
+  try{await Cam.open({strict:false})}catch(e){return flowError(e,'ai')}
+  AI.load().catch(()=>{});let n=0;
+  try{
+    while(true){
+      const shot=await Cam.step({type:'train',label:'AI 학습 촬영',pill:`${n}장 추가됨`,st:'AI 학습 · '+(CL[cls].bad?'잘못된 주차':'올바른 주차'),title:`「${CL[cls].name}」 사진을 찍어 주세요`,guide:'wide',hint:CL[cls].desc,
+        tips:[CL[cls].desc,'여러 각도 · 거리 · 장소에서 찍을수록 AI가 정확해져요','계속 찍을 수 있어요. 다 찍었으면 왼쪽 위 X를 눌러 주세요'],left:`${n}장`});
+      await AI.add(cls,shot.raw);n++;
+    }
+  }catch(e){if(e.message!=='cancel')toast(e.message)}
+  Cam.close();renderAI();if(n)toast(`「${CL[cls].name}」에 ${n}장을 학습했어요`);
+}
+async function liveTest(){
+  try{await Cam.open({strict:false})}catch(e){return flowError(e,'ai')}
+  try{await Cam.step({type:'live',label:'실시간 판정 테스트',st:'AI 실시간 판정',title:'기기를 비춰 보세요',guide:'wide',tips:['AI가 화면 속 주차 상태를 실시간으로 판정해요'],extra:'<span class="muted">AI 준비 중…</span>'})}catch{}
+  Cam.close();
+}
+function exportAI(){
+  const blob=new Blob([JSON.stringify({app:'jejari',v:1,samples:AI.samples})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`jejari-ai-${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+async function importAI(inp){
+  const f=inp.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.samples))throw 0;
+    const ids=new Set(AI.samples.map(s=>s.id));const add=d.samples.filter(s=>!ids.has(s.id)&&CL[s.cls]&&Array.isArray(s.emb));
+    AI.samples.push(...add);await DB.set('samples',AI.samples);renderAI();toast(`학습 사진 ${add.length}장을 불러왔어요`)}catch{toast('올바른 제자리 AI 파일이 아니에요')}
+  inp.value='';
+}
+async function resetAI(){if(!confirm('AI 학습 데이터를 모두 지울까요?'))return;AI.samples=[];await DB.set('samples',[]);renderAI()}
+
+/* ========== 설정 / 검토 ========== */
+function renderSettings(){
+  $('#sPhone').value=S.settings.phone;$('#sLicense').checked=S.settings.license;$('#sGoal').value=String(S.settings.goal);$('#sDemo').checked=S.settings.demo;
+  const pend=RECORDS.filter(r=>r.status==='pending');$('#pendCnt').textContent=pend.length;
+  $('#reviewList').innerHTML=pend.map(r=>`<div class="card"><div class="between"><b>${r.kind==='clean'?'방치 기기 정리':'바른 주차'} · ${esc(deviceName(r.device))}</b><span class="muted">${fmtShort(r.createdAt)}</span></div>
+    <div class="photos" style="grid-template-columns:repeat(${r.photos.length},1fr);margin-top:8px">${r.photos.map(p=>`<div class="photo" style="aspect-ratio:3/4"><img src="${p.img}"><div class="cap">${esc(p.label)}</div></div>`).join('')}</div>
+    <ul class="checks" style="margin-top:6px">${r.checks.filter(c=>c.state!=='pass').map(checkLI).join('')}</ul>
+    <div class="btns"><button class="btn danger sm" style="flex:1" onclick="review('${r.id}',false)">반려</button><button class="btn sm" style="flex:2" onclick="review('${r.id}',true)">승인 · 보상 지급</button></div></div>`).join('')||'<div class="empty">검토할 인증이 없어요</div>';
+}
+['sPhone','sLicense','sGoal','sDemo'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+  S.settings.phone=$('#sPhone').value.trim();S.settings.license=$('#sLicense').checked;S.settings.goal=+$('#sGoal').value;S.settings.demo=$('#sDemo').checked;
+  if(S.stamps>=S.settings.goal)addStamps(0);save();toast('저장했어요');
+}));
+async function review(id,ok){
+  const r=RECORDS.find(x=>x.id===id);if(!r)return;
+  if(ok){
+    r.status='approved';r.checks.push({label:'운영자 승인',state:'pass',detail:fmtT(Date.now())});rewardFor(r);
+    if(r.kind==='clean'&&r.emb?.before&&r.emb?.after)autoLearn({...r,ai:{before:r.ai?.before?.badTop?r.ai.before:{badTop:'block'}}});
+    else if(r.kind==='park'&&r.emb?.after){AI.samples.push({id:rid(8),cls:'good',emb:r.emb.after,thumb:r.photos[1].img,t:Date.now(),auto:true});DB.set('samples',AI.samples)}
+    toast('승인했어요. 보상을 지급하고 AI 학습에 반영했어요');
+  }else{r.status='rejected';r.checks.push({label:'운영자 반려',state:'fail',detail:fmtT(Date.now())});toast('반려했어요')}
+  await saveRecords();renderSettings();
+}
+async function resetAll(){if(!confirm('모든 인증 기록, 이용권, 스탬프, 구역을 지울까요?'))return;S=structuredClone(DEF);save();RECORDS=[];await saveRecords();toast('초기화했어요');go('home')}
+function showTestQR(){
+  const ids=['JR-KICK-A1024','JR-KICK-B2048','JR-BIKE-C3072','JR-BIKE-D4096'];
+  modal(`<h3>테스트용 기기 QR</h3><p class="muted" style="margin:-4px 0 12px">실제 킥보드 QR 대신 이 화면을 다른 기기(노트북 등)에 띄우거나 인쇄해서 기기에 붙여 시연하세요. 실제 공유 킥보드 QR도 그대로 인식돼요.</p>
+  <div class="qrgrid">${ids.map(i=>`<div><img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${i}" alt="${i}">${deviceName(i)}</div>`).join('')}</div>
+  <button class="btn ghost" style="margin-top:12px" onclick="closeModal()">닫기</button>`);
+}
+
+/* ========== 모달 ========== */
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="box">${html}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m)}
+function closeModal(){$('#modal')?.remove()}
+
+/* ========== 시작 ========== */
+(async()=>{
+  try{RECORDS=(await DB.get('records'))||[];AI.samples=(await DB.get('samples'))||[]}catch(e){console.warn(e)}
+  const h=location.hash.slice(1);go(['home','map','clean','wallet','ai','settings'].includes(h)?h:'home');
+  if(navigator.permissions?.query){try{const p=await navigator.permissions.query({name:'geolocation'});if(p.state==='granted')Geo.start()}catch{}}
+})();
+</script>
+</body>
+</html>
