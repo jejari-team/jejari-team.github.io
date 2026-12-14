@@ -887,9 +887,23 @@ async function judgeClean(shots,moveStart){
 }
 const AUTO_UNTIL=new Date('2026-12-14T16:00:00+09:00').getTime();
 const autoOn=()=>Date.now()<AUTO_UNTIL;
+// 자동 승인 예외 기준 (정리 후 사진 / 반납 사진 기준)
+const GATE={rejectGood:.3,rejectBad:.6,reviewGood:.6,reviewBad:.4,minConf:.5};
+function aiGate(p){
+  if(!p||!AI.ready())return{state:'review',detail:'AI 학습 데이터가 부족해 AI만으로 판정하기 어려워요. 운영자가 확인해요'};
+  const worst=CLASSES.filter(c=>c.bad).map(c=>({c,v:p.prob[c.id]||0})).sort((a,b)=>b.v-a.v)[0];
+  const info=`올바른 주차 ${pct(p.good)} · ${worst.c.name} ${pct(worst.v)}`;
+  if(p.good<GATE.rejectGood||worst.v>=GATE.rejectBad)return{state:'fail',detail:`${info} · 반려 기준(올바른 주차 30% 미만 또는 부정 요소 60% 이상)에 해당해요`};
+  if(p.good<GATE.reviewGood||p.bad>=GATE.reviewBad||p.prob[p.top]<GATE.minConf)return{state:'review',detail:`${info} · AI가 확신하지 못해 운영자가 확인해요 (올바른 주차 60% 미만 또는 부정 요소 합 40% 이상)`};
+  return null;
+}
 function makeRecord(kind,device,checks,photos,extra){
   let status=checks.some(c=>c.state==='fail')?'rejected':checks.some(c=>c.state==='review')?'pending':'approved';
-  if(autoOn()&&status!=='approved'){status='approved';checks.push({label:'발표 시연 자동 승인',state:'pass',detail:'오후 4시까지는 운영자 검토 없이 바로 승인돼요'})}
+  if(autoOn()&&status!=='approved'){
+    const g=aiGate(extra?.ai?.after);
+    if(g){status=g.state==='fail'?'rejected':'pending';checks.push({label:g.state==='fail'?'자동 승인 제외 · 반려':'자동 승인 제외 · 검토 필요',state:g.state,detail:g.detail})}
+    else{status='approved';checks.push({label:'발표 시연 자동 승인',state:'pass',detail:'오후 4시까지는 운영자 검토 없이 바로 승인돼요'})}
+  }
   return{id:rid(10),kind,device,checks,photos,status,createdAt:Date.now(),...extra};
 }
 async function finishRecord(rec){
@@ -1061,7 +1075,7 @@ function closeModal(){$('#modal')?.remove()}
 /* ========== 시작 ========== */
 (async()=>{
   try{RECORDS=(await DB.get('records'))||[];AI.samples=(await DB.get('samples'))||[]}catch(e){console.warn(e)}
-  if(autoOn()){let n=0;for(const r of RECORDS)if(r.status==='pending'){r.status='approved';r.checks.push({label:'발표 시연 자동 승인',state:'pass',detail:fmtT(Date.now())});rewardFor(r);n++}if(n){await saveRecords();setTimeout(()=>toast(`검토 중이던 인증 ${n}건을 승인하고 보상을 지급했어요`),600)}}
+  if(autoOn()){let n=0;for(const r of RECORDS)if(r.status==='pending'&&!aiGate(r.ai?.after)){r.status='approved';r.checks.push({label:'발표 시연 자동 승인',state:'pass',detail:fmtT(Date.now())});rewardFor(r);n++}if(n){await saveRecords();setTimeout(()=>toast(`검토 중이던 인증 ${n}건을 승인하고 보상을 지급했어요`),600)}}
   const h=location.hash.slice(1);go(['home','map','clean','wallet','ai','settings'].includes(h)?h:'home');
   if(navigator.permissions?.query){try{const p=await navigator.permissions.query({name:'geolocation'});if(p.state==='granted')Geo.start()}catch{}}
 })();
